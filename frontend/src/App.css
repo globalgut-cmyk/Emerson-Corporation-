@@ -171,9 +171,9 @@ body {
 
 .hero-button {
   padding: 1rem 3rem;
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   color: var(--cream);
-  border: 2px solid var(--saddle-brown);
+  border: 2px solid var(--burgundy);
   border-radius: 4px;
   font-family: 'Inter', sans-serif;
   font-size: 1.05rem;
@@ -185,10 +185,10 @@ body {
 }
 
 .hero-button:hover {
-  background: transparent;
-  color: var(--saddle-brown);
+  background: var(--deep-burgundy);
+  border-color: var(--deep-burgundy);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(139, 69, 19, 0.2);
+  box-shadow: 0 8px 20px rgba(107, 28, 35, 0.3);
 }
 
 .scroll-indicator {
