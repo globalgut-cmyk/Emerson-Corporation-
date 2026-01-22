@@ -64,6 +64,24 @@ SHIPPING_RATES = {
 
 # ============= MODELS =============
 
+class Product(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: int
+    name: str
+    category: str
+    description: str
+    price: float
+    image: str
+    featured: bool = False
+    in_stock: bool = True
+    stock_quantity: Optional[int] = None
+    available_gauges: List[str] = ["Light", "Medium", "Heavy"]
+    available_finishes: List[str] = ["Plain Gut", "Varnished"]
+
+class ProductUpdate(BaseModel):
+    in_stock: Optional[bool] = None
+    stock_quantity: Optional[int] = None
+
 class User(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
