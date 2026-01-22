@@ -1781,3 +1781,132 @@ body {
     padding: 4rem 1.5rem;
   }
 }
+
+/* Admin Security & UI Enhancements */
+.admin-btn {
+  background: linear-gradient(135deg, #6B1C23 0%, #4A1419 100%);
+  color: var(--warm-gold) !important;
+  font-weight: 700;
+  border: 2px solid var(--warm-gold);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.admin-btn:hover {
+  background: linear-gradient(135deg, #4A1419 0%, #6B1C23 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(107, 28, 35, 0.1);
+  border-radius: 6px;
+}
+
+.user-name {
+  font-weight: 600;
+  color: var(--burgundy);
+}
+
+.admin-badge {
+  background: var(--warm-gold);
+  color: var(--antique-black);
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.logout-btn {
+  background: transparent;
+  border: 2px solid var(--burgundy);
+  color: var(--burgundy);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+  background: var(--burgundy);
+  color: white;
+}
+
+/* Admin Dashboard Security Notice */
+.admin-security-notice {
+  background: linear-gradient(135deg, var(--burgundy) 0%, var(--deep-burgundy) 100%);
+  padding: 1.5rem;
+  border-radius: 8px;
+  border-left: 4px solid var(--warm-gold);
+  margin-bottom: 2rem;
+  color: white;
+}
+
+.admin-security-notice h3 {
+  color: var(--warm-gold);
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-security-notice p {
+  margin: 0;
+  opacity: 0.9;
+}
+
+/* Access Denied Page */
+.access-denied-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  padding: 2rem;
+}
+
+.access-denied-container {
+  text-align: center;
+  max-width: 500px;
+  background: white;
+  padding: 3rem;
+  border-radius: 12px;
+  border: 3px solid #c33;
+  box-shadow: 0 10px 40px rgba(195, 51, 51, 0.2);
+}
+
+.access-denied-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.access-denied-container h1 {
+  font-family: 'Playfair Display', serif;
+  color: #c33;
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.access-denied-container p {
+  color: var(--dark-brown);
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .user-info {
+    display: none;
+  }
+  
+  .nav-menu {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
