@@ -1,6 +1,161 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, createContext, useContext } from "react";
 import "@/App.css";
+import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
+import axios from "axios";
 
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+const PAYPAL_CLIENT_ID = process.env.REACT_APP_PAYPAL_CLIENT_ID || "test";
+
+// Auth Context
+const AuthContext = createContext(null);
+
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      axios.get(`${API}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      }).then(res => {
+        setUser(res.data);
+      }).catch(() => {
+        localStorage.removeItem("token");
+      }).finally(() => {
+        setLoading(false);
+      });
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  const login = async (email, password) => {
+    const res = await axios.post(`${API}/auth/login`, { email, password });
+    localStorage.setItem("token", res.data.token);
+    setUser(res.data.user);
+    return res.data;
+  };
+
+  const signup = async (email, name, password) => {
+    const res = await axios.post(`${API}/auth/signup`, { email, name, password });
+    localStorage.setItem("token", res.data.token);
+    setUser(res.data.user);
+    return res.data;
+  };
+
+  const logout = () => {
+    localStorage.removeItem("token");
+    setUser(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+const useAuth = () => useContext(AuthContext);
+
+// Cart Context
+const CartContext = createContext(null);
+
+const CartProvider = ({ children }) => {
+  const [cart, setCart] = useState([]);
+  const [cartCount, setCartCount] = useState(0);
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user) {
+      loadCart();
+    } else {
+      setCart([]);
+      setCartCount(0);
+    }
+  }, [user]);
+
+  const loadCart = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.get(`${API}/cart`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCart(res.data);
+      setCartCount(res.data.reduce((sum, item) => sum + item.quantity, 0));
+    } catch (error) {
+      console.error("Failed to load cart:", error);
+    }
+  };
+
+  const addToCart = async (product) => {
+    try {
+      const token = localStorage.getItem("token");
+      await axios.post(`${API}/cart`, {
+        product_id: product.id,
+        product_name: product.name,
+        price: parseFloat(product.price.replace('$', '')),
+        quantity: 1,
+        image: product.image
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      await loadCart();
+      return true;
+    } catch (error) {
+      console.error("Failed to add to cart:", error);
+      return false;
+    }
+  };
+
+  const updateQuantity = async (productId, quantity) => {
+    try {
+      const token = localStorage.getItem("token");
+      await axios.put(`${API}/cart/${productId}?quantity=${quantity}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      await loadCart();
+    } catch (error) {
+      console.error("Failed to update cart:", error);
+    }
+  };
+
+  const removeFromCart = async (productId) => {
+    try {
+      const token = localStorage.getItem("token");
+      await axios.delete(`${API}/cart/${productId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      await loadCart();
+    } catch (error) {
+      console.error("Failed to remove from cart:", error);
+    }
+  };
+
+  const clearCart = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      await axios.delete(`${API}/cart`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCart([]);
+      setCartCount(0);
+    } catch (error) {
+      console.error("Failed to clear cart:", error);
+    }
+  };
+
+  return (
+    <CartContext.Provider value={{ cart, cartCount, addToCart, updateQuantity, removeFromCart, clearCart, loadCart }}>
+      {children}
+    </CartContext.Provider>
+  );
+};
+
+const useCart = () => useContext(CartContext);
+
+// Products Data
 const PRODUCTS = [
   {
     id: 1,
@@ -79,12 +234,231 @@ const PRODUCTS = [
   }
 ];
 
-function App() {
+// Pages
+const LoginPage = ({ onSwitch }) => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    
+    try {
+      await login(email, password);
+    } catch (err) {
+      setError(err.response?.data?.detail || "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-page" data-testid="login-page">
+      <div className="auth-container">
+        <div className="auth-header">
+          <h1 data-testid="login-title">Welcome Back</h1>
+          <p>Sign in to your Global Gut account</p>
+        </div>
+        
+        <form onSubmit={handleSubmit} className="auth-form" data-testid="login-form">
+          {error && <div className="error-message" data-testid="login-error">{error}</div>}
+          
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              data-testid="login-email-input"
+              placeholder="you@example.com"
+            />
+          </div>
+          
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              data-testid="login-password-input"
+              placeholder="Enter your password"
+            />
+          </div>
+          
+          <button
+            type="submit"
+            disabled={loading}
+            className="auth-button"
+            data-testid="login-submit-button"
+          >
+            {loading ? "Signing in..." : "Sign In"}
+          </button>
+        </form>
+        
+        <div className="auth-footer">
+          <p>
+            Don't have an account?{" "}
+            <button onClick={onSwitch} className="link-button" data-testid="switch-to-signup">
+              Sign up
+            </button>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const SignupPage = ({ onSwitch }) => {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { signup } = useAuth();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+    
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+    
+    setLoading(true);
+    
+    try {
+      await signup(email, name, password);
+    } catch (err) {
+      setError(err.response?.data?.detail || "Signup failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-page" data-testid="signup-page">
+      <div className="auth-container">
+        <div className="auth-header">
+          <h1 data-testid="signup-title">Create Account</h1>
+          <p>Join Global Gut to start shopping</p>
+        </div>
+        
+        <form onSubmit={handleSubmit} className="auth-form" data-testid="signup-form">
+          {error && <div className="error-message" data-testid="signup-error">{error}</div>}
+          
+          <div className="form-group">
+            <label htmlFor="name">Full Name</label>
+            <input
+              id="name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              data-testid="signup-name-input"
+              placeholder="John Doe"
+            />
+          </div>
+          
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              data-testid="signup-email-input"
+              placeholder="you@example.com"
+            />
+          </div>
+          
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              data-testid="signup-password-input"
+              placeholder="At least 6 characters"
+            />
+          </div>
+          
+          <div className="form-group">
+            <label htmlFor="confirmPassword">Confirm Password</label>
+            <input
+              id="confirmPassword"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              data-testid="signup-confirm-password-input"
+              placeholder="Re-enter password"
+            />
+          </div>
+          
+          <button
+            type="submit"
+            disabled={loading}
+            className="auth-button"
+            data-testid="signup-submit-button"
+          >
+            {loading ? "Creating account..." : "Create Account"}
+          </button>
+        </form>
+        
+        <div className="auth-footer">
+          <p>
+            Already have an account?{" "}
+            <button onClick={onSwitch} className="link-button" data-testid="switch-to-login">
+              Sign in
+            </button>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <CartProvider>
+        <AppContent />
+      </CartProvider>
+    </AuthProvider>
+  );
+}
+
+function AppContent() {
+  const [currentPage, setCurrentPage] = useState("home");
   const [activeSection, setActiveSection] = useState("home");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState("login");
+  const { user, loading, logout } = useAuth();
+  const { cartCount } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
+      if (currentPage !== "home") return;
+      
       const sections = ["home", "about", "guide", "shop"];
       const scrollPosition = window.scrollY + 100;
 
@@ -102,13 +476,24 @@ function App() {
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [currentPage]);
 
   const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      const offsetTop = element.offsetTop - 80;
-      window.scrollTo({ top: offsetTop, behavior: "smooth" });
+    if (currentPage !== "home") {
+      setCurrentPage("home");
+      setTimeout(() => {
+        const element = document.getElementById(sectionId);
+        if (element) {
+          const offsetTop = element.offsetTop - 80;
+          window.scrollTo({ top: offsetTop, behavior: "smooth" });
+        }
+      }, 100);
+    } else {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        const offsetTop = element.offsetTop - 80;
+        window.scrollTo({ top: offsetTop, behavior: "smooth" });
+      }
     }
   };
 
@@ -116,283 +501,73 @@ function App() {
     ? PRODUCTS 
     : PRODUCTS.filter(p => p.category === selectedCategory);
 
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <div className="loader"></div>
+      </div>
+    );
+  }
+
+  if (!user && showAuthModal) {
+    return authMode === "login" ? (
+      <LoginPage onSwitch={() => setAuthMode("signup")} />
+    ) : (
+      <SignupPage onSwitch={() => setAuthMode("login")} />
+    );
+  }
+
+  // Rest of the component continues in next part...
   return (
     <div className="App">
-      {/* Fixed Header */}
+      {/* Header */}
       <header className="fixed-header" data-testid="main-header">
         <div className="header-content">
-          <div className="logo" data-testid="logo">
+          <div className="logo" data-testid="logo" onClick={() => setCurrentPage("home")}>
             Global Gut
           </div>
           <nav className="nav-menu" data-testid="nav-menu">
-            <button 
-              data-testid="nav-home"
-              onClick={() => scrollToSection("home")}
-              className={activeSection === "home" ? "active" : ""}
-            >
-              Home
-            </button>
-            <button 
-              data-testid="nav-about"
-              onClick={() => scrollToSection("about")}
-              className={activeSection === "about" ? "active" : ""}
-            >
-              About
-            </button>
-            <button 
-              data-testid="nav-guide"
-              onClick={() => scrollToSection("guide")}
-              className={activeSection === "guide" ? "active" : ""}
-            >
-              Gut Guide
-            </button>
-            <button 
-              data-testid="nav-shop"
-              onClick={() => scrollToSection("shop")}
-              className={activeSection === "shop" ? "active" : ""}
-            >
-              Shop
-            </button>
+            {currentPage === "home" && (
+              <>
+                <button onClick={() => scrollToSection("home")} className={activeSection === "home" ? "active" : ""}>Home</button>
+                <button onClick={() => scrollToSection("about")} className={activeSection === "about" ? "active" : ""}>About</button>
+                <button onClick={() => scrollToSection("guide")} className={activeSection === "guide" ? "active" : ""}>Gut Guide</button>
+                <button onClick={() => scrollToSection("shop")} className={activeSection === "shop" ? "active" : ""}>Shop</button>
+              </>
+            )}
+            {currentPage !== "home" && (
+              <button onClick={() => setCurrentPage("home")}>Home</button>
+            )}
+            {user && (
+              <>
+                <button onClick={() => setCurrentPage("cart")} className="cart-btn" data-testid="cart-button">
+                  Cart {cartCount > 0 && <span className="cart-badge" data-testid="cart-count">{cartCount}</span>}
+                </button>
+                <button onClick={() => setCurrentPage("orders")} data-testid="orders-button">Orders</button>
+                {user.is_admin && (
+                  <button onClick={() => setCurrentPage("admin")} data-testid="admin-button">Admin</button>
+                )}
+                <button onClick={logout} data-testid="logout-button">Logout</button>
+              </>
+            )}
+            {!user && (
+              <button onClick={() => { setShowAuthModal(true); setAuthMode("login"); }} data-testid="login-nav-button">
+                Login
+              </button>
+            )}
           </nav>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section id="home" className="hero-section" data-testid="hero-section">
-        <div className="hero-content">
-          <div className="hero-badge" data-testid="hero-badge">Est. Since Tradition</div>
-          <h1 className="hero-title" data-testid="hero-title">Global Gut</h1>
-          <p className="hero-subtitle" data-testid="hero-subtitle">
-            Authentic Natural Gut Strings
-          </p>
-          <p className="hero-description" data-testid="hero-description">
-            Handcrafted from premium sheep and mutton serosa, our strings deliver 
-            the warm, rich tones that steel can never replicate. From Double Bass 
-            to Tennis, discover the artisanal difference.
-          </p>
-          <button 
-            data-testid="hero-cta-button"
-            onClick={() => scrollToSection("shop")}
-            className="hero-button"
-          >
-            Explore Collection
-          </button>
-        </div>
-        <div className="scroll-indicator" data-testid="scroll-indicator">
-          <div className="scroll-line"></div>
-        </div>
-      </section>
-
-      {/* About Section */}
-      <section id="about" className="about-section" data-testid="about-section">
-        <div className="about-content">
-          <div className="about-text">
-            <h2 className="section-title" data-testid="about-title">The Old World Craft</h2>
-            <div className="decorative-line"></div>
-            <p data-testid="about-para-1">
-              For centuries, natural gut strings have been the cornerstone of authentic 
-              musical expression. At Global Gut, we honor this ancient tradition through 
-              meticulous handcrafting techniques passed down through generations.
-            </p>
-            <p data-testid="about-para-2">
-              Each string is carefully processed from premium sheep and mutton serosa, 
-              twisted with precision, and tested for tonal perfection. We serve musicians 
-              seeking that irreplaceable "vinyl record" warmth — the complex overtones 
-              and harmonic richness that synthetic materials simply cannot capture.
-            </p>
-            <p data-testid="about-para-3">
-              Whether you're a jazz bassist chasing that vintage thump, a baroque violinist 
-              pursuing historical authenticity, or a tennis player demanding unmatched feel 
-              and power, our gut strings deliver performance rooted in centuries of proven excellence.
-            </p>
-          </div>
-          <div className="about-image" data-testid="about-image">
-            <img 
-              src="https://customer-assets.emergentagent.com/job_gutstrings/artifacts/cnndy4vp_WhatsApp%20Image%202026-01-03%20at%2001.58.11%20%281%29.jpeg" 
-              alt="Natural gut strings close-up"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* New to Gut Guide */}
-      <section id="guide" className="guide-section" data-testid="guide-section">
-        <div className="guide-container">
-          <h2 className="guide-title" data-testid="guide-title">The "New to Gut" Guide</h2>
-          <div className="decorative-line"></div>
-          
-          <div className="guide-content">
-            <div className="guide-item" data-testid="guide-sound">
-              <h3>1. The Sound (Why switch?)</h3>
-              <div className="guide-subsection">
-                <h4>The "Vinyl" Analogy:</h4>
-                <p>Steel strings are like a digital MP3 (clean, consistent, bright), but natural gut is like a Vinyl record (warm, complex, rich, and textured).</p>
-              </div>
-              <div className="guide-subsection">
-                <h4>Harmonic Complexity:</h4>
-                <p>Gut strings produce a wider range of overtones. The sound is often described as "darker," "earthier," and "vocal-like."</p>
-              </div>
-              <div className="guide-subsection">
-                <h4>Projection:</h4>
-                <p>Contrary to popular belief, good gut strings project incredibly well, but they do it with fullness rather than piercing volume.</p>
-              </div>
-            </div>
-
-            <div className="guide-item" data-testid="guide-feel">
-              <h3>2. The Feel (Playability)</h3>
-              <div className="guide-subsection">
-                <h4>Lower Tension:</h4>
-                <p>Gut generally has lower tension than steel or synthetic core strings. This makes them feel softer under the fingers (especially helpful for Double Bass players).</p>
-              </div>
-              <div className="guide-subsection">
-                <h4>Tactile Feedback:</h4>
-                <p>Unvarnished gut has a texture that gives the player more "grip" or control, particularly for pizzicato (plucking).</p>
-              </div>
-            </div>
-
-            <div className="guide-item" data-testid="guide-settling">
-              <h3>3. The "Settling In" Period (Crucial Warning)</h3>
-              <div className="guide-subsection">
-                <h4>The Stretch:</h4>
-                <p>Warn them that gut is alive. It stretches significantly more than steel.</p>
-              </div>
-              <div className="guide-subsection">
-                <h4>Patience Required:</h4>
-                <p>For the first 3–5 days, they will need to retune constantly. This is not a defect; it is the nature of the material.</p>
-              </div>
-              <div className="guide-subsection">
-                <h4>Temperature Sensitivity:</h4>
-                <p>Gut reacts to weather. High humidity makes them swell (pitch goes flat); dry weather makes them shrink (pitch goes sharp).</p>
-              </div>
-            </div>
-
-            <div className="guide-item" data-testid="guide-instrument">
-              <h3>4. Instrument-Specific Advice</h3>
-              <div className="guide-subsection">
-                <h4>For Double Bass:</h4>
-                <p><strong>Jazz/Rockabilly:</strong> Gut is the "Holy Grail" for that thumping, percussive "old school" sound. It is essential for "Slap" technique because steel is too hard on the fingers.</p>
-                <p><strong>Arco (Bowing):</strong> It requires a different bow technique. You must "pull" the sound out rather than press into the string.</p>
-              </div>
-              <div className="guide-subsection">
-                <h4>For Violin, Viola, & Cello:</h4>
-                <p><strong>Baroque vs. Modern:</strong> If they have a modern setup (fine tuners, metal tailpiece), warn them that plain gut E and A strings might break at the fine tuners. Gut strings usually require a tailpiece without sharp fine tuners (except maybe for the E).</p>
-                <p><strong>The Whistle:</strong> Plain gut E strings on violins can be prone to "whistling" if not bowed correctly.</p>
-              </div>
-            </div>
-
-            <div className="guide-item" data-testid="guide-care">
-              <h3>5. Care & Maintenance (How to make them last)</h3>
-              <div className="guide-subsection">
-                <h4>Nut & Bridge Lubrication:</h4>
-                <p>The grooves in the nut and bridge must be lubricated with graphite (soft pencil) before installing. Because gut stretches so much, if it gets stuck in a dry groove, it will snap.</p>
-              </div>
-              <div className="guide-subsection">
-                <h4>Clipping Ends:</h4>
-                <p>Do not pull the string tight against the peg box wall; it can crush the gut.</p>
-              </div>
-              <div className="guide-subsection">
-                <h4>Oiling:</h4>
-                <p>Recommend applying a light string oil (or walnut oil/almond oil) occasionally to keep the strings from drying out and fraying, especially for unvarnished strings.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Shop Section */}
-      <section id="shop" className="shop-section" data-testid="shop-section">
-        <div className="shop-container">
-          <h2 className="section-title" data-testid="shop-title">Our Collection</h2>
-          <div className="decorative-line"></div>
-          
-          <div className="category-filters" data-testid="category-filters">
-            {["All", "Double Bass", "Tennis", "Orchestral"].map((cat) => (
-              <button
-                key={cat}
-                data-testid={`category-${cat.toLowerCase().replace(" ", "-")}`}
-                className={`category-btn ${selectedCategory === cat ? "active" : ""}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="products-grid" data-testid="products-grid">
-            {filteredProducts.map((product) => (
-              <div 
-                key={product.id} 
-                className={`product-card ${product.featured ? "featured" : ""}`}
-                data-testid={`product-card-${product.id}`}
-              >
-                <div className="product-image-wrapper">
-                  <img 
-                    src={product.image} 
-                    alt={product.name}
-                    data-testid={`product-image-${product.id}`}
-                  />
-                  {product.featured && (
-                    <span className="featured-badge" data-testid={`featured-badge-${product.id}`}>
-                      Best Seller
-                    </span>
-                  )}
-                </div>
-                <div className="product-info">
-                  <span className="product-category" data-testid={`product-category-${product.id}`}>
-                    {product.category}
-                  </span>
-                  <h3 className="product-name" data-testid={`product-name-${product.id}`}>
-                    {product.name}
-                  </h3>
-                  <p className="product-description" data-testid={`product-description-${product.id}`}>
-                    {product.description}
-                  </p>
-                  <div className="product-footer">
-                    <span className="product-price" data-testid={`product-price-${product.id}`}>
-                      {product.price}
-                    </span>
-                    <a 
-                      href={product.etsyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="buy-button"
-                      data-testid={`buy-button-${product.id}`}
-                    >
-                      Buy on Etsy
-                    </a>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="footer" data-testid="footer">
-        <div className="footer-content">
-          <div className="footer-section">
-            <h4 data-testid="footer-brand">Global Gut</h4>
-            <p data-testid="footer-tagline">Handcrafted Excellence Since Tradition</p>
-          </div>
-          <div className="footer-section">
-            <h4>Shop</h4>
-            <a href="https://emersoncraftuni.etsy.com" target="_blank" rel="noopener noreferrer" data-testid="footer-etsy-link">
-              Visit Our Etsy Store
-            </a>
-          </div>
-          <div className="footer-section">
-            <h4>Contact</h4>
-            <p data-testid="footer-email">globalgut@gmail.com</p>
-            <p data-testid="footer-phone">+91 976 000 2534</p>
-          </div>
-        </div>
-        <div className="footer-bottom" data-testid="footer-bottom">
-          <p>&copy; 2026 Global Gut. All rights reserved.</p>
-        </div>
-      </footer>
+      {/* Page Content */}
+      {currentPage === "home" && <HomePage filteredProducts={filteredProducts} selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory} scrollToSection={scrollToSection} />}
+      {currentPage === "cart" && user && <CartPage setCurrentPage={setCurrentPage} />}
+      {currentPage === "checkout" && user && <CheckoutPage setCurrentPage={setCurrentPage} />}
+      {currentPage === "order-success" && user && <OrderSuccessPage setCurrentPage={setCurrentPage} />}
+      {currentPage === "orders" && user && <OrdersPage />}
+      {currentPage === "admin" && user && user.is_admin && <AdminPage />}
     </div>
   );
 }
 
-export default App;
+// Continue with other components in next file...
