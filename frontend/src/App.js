@@ -1333,6 +1333,18 @@ function AppContent() {
   const { user, loading, logout } = useAuth();
   const { cartCount } = useCart();
 
+  // Admin Route Protection - Redirect if not admin
+  useEffect(() => {
+    if (!loading && currentPage === "admin" && (!user || !user.is_admin)) {
+      alert("Access Denied: Admin credentials required");
+      setCurrentPage("home");
+      if (!user) {
+        setShowAuthModal(true);
+        setAuthMode("login");
+      }
+    }
+  }, [currentPage, user, loading]);
+
   useEffect(() => {
     const handleScroll = () => {
       if (currentPage !== "home") return;
