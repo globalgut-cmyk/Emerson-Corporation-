@@ -676,7 +676,7 @@ const HomePage = ({ filteredProducts, selectedCategory, setSelectedCategory, scr
                   </p>
                   <div className="product-footer">
                     <span className="product-price" data-testid={`product-price-${product.id}`}>
-                      {product.price}
+                      ${typeof product.price === 'number' ? product.price.toFixed(2) : product.price}
                     </span>
                     <button 
                       onClick={() => handleAddToCart(product)}
