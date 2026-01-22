@@ -96,7 +96,7 @@ const CartProvider = ({ children }) => {
       await axios.post(`${API}/cart`, {
         product_id: product.id,
         product_name: product.name,
-        price: parseFloat(product.price.replace('$', '')),
+        price: typeof product.price === 'number' ? product.price : parseFloat(product.price.replace('$', '')),
         quantity: 1,
         image: product.image
       }, {
