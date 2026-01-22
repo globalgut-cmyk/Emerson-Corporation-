@@ -1434,9 +1434,15 @@ function AppContent() {
                 </button>
                 <button onClick={() => setCurrentPage("orders")} data-testid="orders-button">Orders</button>
                 {user.is_admin && (
-                  <button onClick={() => setCurrentPage("admin")} data-testid="admin-button">Admin</button>
+                  <button onClick={() => setCurrentPage("admin")} className="admin-btn" data-testid="admin-button">
+                    🔐 Admin
+                  </button>
                 )}
-                <button onClick={logout} data-testid="logout-button">Logout</button>
+                <div className="user-info">
+                  <span className="user-name">{user.name}</span>
+                  {user.is_admin && <span className="admin-badge">ADMIN</span>}
+                </div>
+                <button onClick={logout} className="logout-btn" data-testid="logout-button">Logout</button>
               </>
             )}
             {!user && (
