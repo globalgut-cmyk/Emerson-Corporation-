@@ -156,74 +156,98 @@ const CartProvider = ({ children }) => {
 
 const useCart = () => useContext(CartContext);
 
-// Products Data
-const PRODUCTS = [
+// Products will be loaded from backend
+const DEFAULT_PRODUCTS = [
   {
     id: 1,
     name: 'Double Bass "EADG String Set"',
     category: "Double Bass",
-    description: "Complete set for 3/4 size, 180cm length. Handcrafted from premium sheep gut.",
-    price: "$145.99",
+    description: "Complete set for 3/4 size, 180cm length. Handcrafted from premium natural gut.",
+    price: 145.99,
     image: "https://i.etsystatic.com/14696266/r/il/4608a4/7446448086/il_340x270.7446448086_qer7.jpg",
-    featured: true
+    featured: true,
+    in_stock: true,
+    available_gauges: ["Light", "Medium", "Heavy"],
+    available_finishes: ["Plain Gut", "Varnished"]
   },
   {
     id: 2,
     name: 'Double Bass Natural "DG" Strings',
     category: "Double Bass",
     description: "Natural 3/4 Upright strings, 2.1-2.8mm diameter. Perfect for authentic tone.",
-    price: "$79.99",
+    price: 79.99,
     image: "https://i.etsystatic.com/14696266/r/il/33fad1/7540319502/il_340x270.7540319502_isc9.jpg",
-    featured: true
+    featured: true,
+    in_stock: true,
+    available_gauges: ["Light", "Medium", "Heavy"],
+    available_finishes: ["Plain Gut", "Varnished"]
   },
   {
     id: 3,
     name: 'Tennis Strings 16G PU Coated',
     category: "Tennis",
     description: "Natural gut tennis strings, 1.30mm with polyurethane coating. One set.",
-    price: "$27.25",
+    price: 27.25,
     image: "https://i.etsystatic.com/14696266/r/il/33d0b9/7527464373/il_340x270.7527464373_d90z.jpg",
-    featured: true
+    featured: true,
+    in_stock: true,
+    available_gauges: ["15G", "16G", "17G"],
+    available_finishes: ["Natural", "PU Coated"]
   },
   {
     id: 4,
     name: 'Double Bass "G String"',
     category: "Double Bass",
     description: "Single G string, 2.10mm diameter, 3/4 size (180cm). Handmade quality.",
-    price: "$35.99",
-    image: "https://i.etsystatic.com/14696266/r/il/162735/7446522600/il_340x270.7446522600_f7os.jpg"
+    price: 35.99,
+    image: "https://i.etsystatic.com/14696266/r/il/162735/7446522600/il_340x270.7446522600_f7os.jpg",
+    in_stock: true,
+    available_gauges: ["Light", "Medium", "Heavy"],
+    available_finishes: ["Plain Gut", "Varnished"]
   },
   {
     id: 5,
     name: 'Double Bass "A String"',
     category: "Double Bass",
     description: "Single A string, 3.70mm diameter, 3/4 Upright (180cm). Premium handmade.",
-    price: "$63.99",
-    image: "https://i.etsystatic.com/14696266/r/il/2d0b6d/7512108577/il_340x270.7512108577_3hmn.jpg"
+    price: 63.99,
+    image: "https://i.etsystatic.com/14696266/r/il/2d0b6d/7512108577/il_340x270.7512108577_3hmn.jpg",
+    in_stock: true,
+    available_gauges: ["Light", "Medium", "Heavy"],
+    available_finishes: ["Plain Gut", "Varnished"]
   },
   {
     id: 6,
     name: 'Double Bass "D String"',
     category: "Double Bass",
     description: "Single D string, 2.60mm diameter, 3/4 Upright (180cm). Handmade excellence.",
-    price: "$45.99",
-    image: "https://i.etsystatic.com/14696266/r/il/6a53d4/7446557360/il_340x270.7446557360_ecur.jpg"
+    price: 45.99,
+    image: "https://i.etsystatic.com/14696266/r/il/6a53d4/7446557360/il_340x270.7446557360_ecur.jpg",
+    in_stock: true,
+    available_gauges: ["Light", "Medium", "Heavy"],
+    available_finishes: ["Plain Gut", "Varnished"]
   },
   {
     id: 7,
     name: 'Orchestral Gut Strings 6M',
     category: "Orchestral",
-    description: "6 meter length, ideal for Violin, Harp, Viola & Cello. Natural mutton serosa.",
-    price: "$9.59",
-    image: "https://i.etsystatic.com/14696266/r/il/78a514/7312600474/il_340x270.7312600474_jtq4.jpg"
+    description: "6 meter length, ideal for Violin, Harp, Viola & Cello. High-grade natural membrane.",
+    price: 9.59,
+    image: "https://i.etsystatic.com/14696266/r/il/78a514/7312600474/il_340x270.7312600474_jtq4.jpg",
+    in_stock: true,
+    available_gauges: ["Extra Light", "Light", "Medium"],
+    available_finishes: ["Plain Gut", "Varnished"]
   },
   {
     id: 8,
     name: 'Tennis Strings 15G Black (3 Sets)',
     category: "Tennis",
     description: "Natural gut tennis strings in black, 15 gauge. Three complete sets (6 pieces).",
-    price: "$69.00",
-    image: "https://i.etsystatic.com/14696266/r/il/a2e12b/7031569169/il_340x270.7031569169_7dzd.jpg"
+    price: 69.00,
+    image: "https://i.etsystatic.com/14696266/r/il/a2e12b/7031569169/il_340x270.7031569169_7dzd.jpg",
+    in_stock: true,
+    available_gauges: ["15G", "16G"],
+    available_finishes: ["Natural", "Black Coated"]
   }
 ];
 
