@@ -1376,8 +1376,8 @@ function AppContent() {
   };
 
   const filteredProducts = selectedCategory === "All" 
-    ? PRODUCTS 
-    : PRODUCTS.filter(p => p.category === selectedCategory);
+    ? DEFAULT_PRODUCTS 
+    : DEFAULT_PRODUCTS.filter(p => p.category === selectedCategory);
 
   if (loading) {
     return (
