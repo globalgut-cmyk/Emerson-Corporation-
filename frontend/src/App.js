@@ -522,7 +522,7 @@ const HomePage = ({ filteredProducts, selectedCategory, setSelectedCategory, scr
               meticulous handcrafting techniques passed down through generations.
             </p>
             <p data-testid="about-para-2">
-              Each string is carefully processed from premium sheep and mutton serosa, 
+              Each string is carefully processed from premium natural gut, 
               twisted with precision, and tested for tonal perfection. We serve musicians 
               seeking that irreplaceable "vinyl record" warmth — the complex overtones 
               and harmonic richness that synthetic materials simply cannot capture.
