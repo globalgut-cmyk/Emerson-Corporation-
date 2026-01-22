@@ -205,7 +205,7 @@ body {
 .scroll-line {
   width: 100%;
   height: 30px;
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   animation: scrollDown 2s infinite;
 }
 
@@ -411,7 +411,7 @@ body {
 
 .category-btn:hover,
 .category-btn.active {
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   color: var(--cream);
 }
 
@@ -516,7 +516,7 @@ body {
 
 .buy-button {
   padding: 0.8rem 2rem;
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   color: var(--cream);
   text-decoration: none;
   border-radius: 4px;
@@ -528,7 +528,7 @@ body {
 }
 
 .buy-button:hover {
-  background: var(--dark-brown);
+  background: var(--deep-burgundy);
   transform: translateY(-2px);
   box-shadow: 0 6px 15px rgba(139, 69, 19, 0.3);
 }
@@ -790,7 +790,7 @@ body {
 
 .auth-button {
   padding: 1rem;
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   color: white;
   border: none;
   border-radius: 6px;
@@ -803,7 +803,7 @@ body {
 }
 
 .auth-button:hover:not(:disabled) {
-  background: var(--dark-brown);
+  background: var(--deep-burgundy);
   transform: translateY(-2px);
 }
 
@@ -837,7 +837,7 @@ body {
   top: 100px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   color: white;
   padding: 1rem 2rem;
   border-radius: 8px;
@@ -931,7 +931,7 @@ body {
 }
 
 .cart-item-quantity button {
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   color: white;
   border: none;
   width: 32px;
@@ -943,7 +943,7 @@ body {
 }
 
 .cart-item-quantity button:hover {
-  background: var(--dark-brown);
+  background: var(--deep-burgundy);
 }
 
 .cart-item-quantity span {
@@ -1012,7 +1012,7 @@ body {
 .checkout-button {
   width: 100%;
   padding: 1.2rem;
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   color: white;
   border: none;
   border-radius: 6px;
@@ -1026,7 +1026,7 @@ body {
 }
 
 .checkout-button:hover {
-  background: var(--dark-brown);
+  background: var(--deep-burgundy);
   transform: translateY(-2px);
 }
 
@@ -1049,7 +1049,7 @@ body {
 .shop-button,
 .create-order-button {
   padding: 1rem 3rem;
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   color: white;
   border: none;
   border-radius: 6px;
@@ -1064,7 +1064,7 @@ body {
 
 .shop-button:hover,
 .create-order-button:hover:not(:disabled) {
-  background: var(--dark-brown);
+  background: var(--deep-burgundy);
   transform: translateY(-2px);
 }
 
@@ -1188,7 +1188,7 @@ body {
 }
 
 .view-orders-button {
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   color: white;
 }
 
@@ -1199,11 +1199,11 @@ body {
 }
 
 .view-orders-button:hover {
-  background: var(--dark-brown);
+  background: var(--deep-burgundy);
 }
 
 .continue-shopping-button:hover {
-  background: var(--saddle-brown);
+  background: var(--burgundy);
   color: white;
 }
 
