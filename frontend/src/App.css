@@ -1467,3 +1467,317 @@ body {
     flex-direction: column;
   }
 }
+
+/* String Finder Guide */
+.string-finder {
+  background: linear-gradient(135deg, var(--burgundy) 0%, var(--deep-burgundy) 100%);
+  padding: 3rem;
+  margin-bottom: 4rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(107, 28, 35, 0.3);
+}
+
+.string-finder h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  color: var(--warm-gold);
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.finder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.finder-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  padding: 2rem;
+  border-radius: 8px;
+  border: 2px solid rgba(212, 175, 55, 0.3);
+  transition: all 0.3s ease;
+}
+
+.finder-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--warm-gold);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.finder-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  color: var(--warm-gold);
+  margin-bottom: 1rem;
+}
+
+.finder-card p {
+  color: var(--cream);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.finder-recommends {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.3);
+  color: white;
+  font-weight: 600;
+}
+
+/* Testimonials Section */
+.testimonials-section {
+  padding: 6rem 3rem;
+  background: var(--soft-beige);
+}
+
+.testimonials-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.testimonials-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  color: var(--burgundy);
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.testimonials-subtitle {
+  text-align: center;
+  color: var(--dark-brown);
+  font-size: 1.1rem;
+  margin-bottom: 4rem;
+}
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3rem;
+}
+
+.testimonial-card {
+  background: white;
+  padding: 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(107, 28, 35, 0.1);
+  border-left: 4px solid var(--warm-gold);
+  position: relative;
+}
+
+.testimonial-quote {
+  font-size: 3rem;
+  color: var(--warm-gold);
+  position: absolute;
+  top: 1rem;
+  left: 1.5rem;
+  opacity: 0.3;
+  font-family: Georgia, serif;
+}
+
+.testimonial-text {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--antique-black);
+  font-style: italic;
+  margin-bottom: 1.5rem;
+  margin-top: 2rem;
+}
+
+.testimonial-author {
+  font-weight: 600;
+  color: var(--burgundy);
+  font-size: 1rem;
+}
+
+.testimonial-role {
+  color: var(--dark-brown);
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+/* Product Gauge Selector */
+.product-options {
+  margin: 1.5rem 0;
+}
+
+.gauge-selector,
+.finish-selector {
+  margin-bottom: 1rem;
+}
+
+.gauge-selector label,
+.finish-selector label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--dark-brown);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.gauge-selector select,
+.finish-selector select {
+  width: 100%;
+  padding: 0.7rem;
+  border: 2px solid var(--soft-beige);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+}
+
+.gauge-selector select:focus,
+.finish-selector select:focus {
+  outline: none;
+  border-color: var(--burgundy);
+}
+
+.availability-note {
+  font-size: 0.85rem;
+  color: var(--dark-brown);
+  font-style: italic;
+  margin-top: 0.5rem;
+}
+
+.out-of-stock-btn {
+  background: #999 !important;
+  cursor: not-allowed !important;
+  opacity: 0.6;
+}
+
+.out-of-stock-btn:hover {
+  transform: none !important;
+}
+
+.stock-badge {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 1rem;
+}
+
+.stock-badge.in-stock {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.stock-badge.out-of-stock {
+  background: #fee;
+  color: #c33;
+}
+
+/* Admin Product Management */
+.admin-products-section {
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 2px solid var(--soft-beige);
+}
+
+.product-stock-control {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem;
+  background: var(--soft-beige);
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+.product-stock-control img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.product-stock-info {
+  flex: 1;
+}
+
+.product-stock-info h4 {
+  color: var(--burgundy);
+  margin-bottom: 0.3rem;
+}
+
+.stock-toggle {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 60px;
+  height: 30px;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+  border-radius: 30px;
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background-color: var(--burgundy);
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+  transform: translateX(30px);
+}
+
+/* Responsive Updates */
+@media (max-width: 1024px) {
+  .finder-grid,
+  .testimonials-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .string-finder {
+    padding: 2rem 1.5rem;
+  }
+  
+  .finder-grid {
+    gap: 1.5rem;
+  }
+  
+  .testimonials-section {
+    padding: 4rem 1.5rem;
+  }
+}
