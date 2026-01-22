@@ -493,7 +493,7 @@ const HomePage = ({ filteredProducts, selectedCategory, setSelectedCategory, scr
             Authentic Natural Gut Strings
           </p>
           <p className="hero-description" data-testid="hero-description">
-            Handcrafted from premium sheep and mutton serosa, our strings deliver 
+            Handcrafted from premium natural gut, our strings deliver 
             the warm, rich tones that steel can never replicate. From Double Bass 
             to Tennis, discover the artisanal difference.
           </p>
