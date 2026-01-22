@@ -584,6 +584,152 @@ async def get_admin_stats(admin: dict = Depends(get_admin_user)):
         "total_users": total_users
     }
 
+# ============= PRODUCT MANAGEMENT ENDPOINTS =============
+
+@api_router.get("/products")
+async def get_products():
+    """Get all products with stock information"""
+    products = await db.products.find({}, {"_id": 0}).to_list(100)
+    return products if products else []
+
+@api_router.put("/admin/products/{product_id}")
+async def update_product_stock(product_id: int, product_update: ProductUpdate, admin: dict = Depends(get_admin_user)):
+    """Admin endpoint to update product stock status"""
+    update_data = {}
+    if product_update.in_stock is not None:
+        update_data["in_stock"] = product_update.in_stock
+    if product_update.stock_quantity is not None:
+        update_data["stock_quantity"] = product_update.stock_quantity
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No update data provided")
+    
+    result = await db.products.update_one(
+        {"id": product_id},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
+    return {"message": "Product updated successfully"}
+
+@api_router.post("/admin/products/initialize")
+async def initialize_products(admin: dict = Depends(get_admin_user)):
+    """Initialize product database with default products"""
+    default_products = [
+        {
+            "id": 1,
+            "name": 'Double Bass "EADG String Set"',
+            "category": "Double Bass",
+            "description": "Complete set for 3/4 size, 180cm length. Handcrafted from premium natural gut.",
+            "price": 145.99,
+            "image": "https://i.etsystatic.com/14696266/r/il/4608a4/7446448086/il_340x270.7446448086_qer7.jpg",
+            "featured": True,
+            "in_stock": True,
+            "stock_quantity": None,
+            "available_gauges": ["Light", "Medium", "Heavy"],
+            "available_finishes": ["Plain Gut", "Varnished"]
+        },
+        {
+            "id": 2,
+            "name": 'Double Bass Natural "DG" Strings',
+            "category": "Double Bass",
+            "description": "Natural 3/4 Upright strings, 2.1-2.8mm diameter. Perfect for authentic tone.",
+            "price": 79.99,
+            "image": "https://i.etsystatic.com/14696266/r/il/33fad1/7540319502/il_340x270.7540319502_isc9.jpg",
+            "featured": True,
+            "in_stock": True,
+            "stock_quantity": None,
+            "available_gauges": ["Light", "Medium", "Heavy"],
+            "available_finishes": ["Plain Gut", "Varnished"]
+        },
+        {
+            "id": 3,
+            "name": 'Tennis Strings 16G PU Coated',
+            "category": "Tennis",
+            "description": "Natural gut tennis strings, 1.30mm with polyurethane coating. One set.",
+            "price": 27.25,
+            "image": "https://i.etsystatic.com/14696266/r/il/33d0b9/7527464373/il_340x270.7527464373_d90z.jpg",
+            "featured": True,
+            "in_stock": True,
+            "stock_quantity": None,
+            "available_gauges": ["15G", "16G", "17G"],
+            "available_finishes": ["Natural", "PU Coated"]
+        },
+        {
+            "id": 4,
+            "name": 'Double Bass "G String"',
+            "category": "Double Bass",
+            "description": "Single G string, 2.10mm diameter, 3/4 size (180cm). Handmade quality.",
+            "price": 35.99,
+            "image": "https://i.etsystatic.com/14696266/r/il/162735/7446522600/il_340x270.7446522600_f7os.jpg",
+            "featured": False,
+            "in_stock": True,
+            "stock_quantity": None,
+            "available_gauges": ["Light", "Medium", "Heavy"],
+            "available_finishes": ["Plain Gut", "Varnished"]
+        },
+        {
+            "id": 5,
+            "name": 'Double Bass "A String"',
+            "category": "Double Bass",
+            "description": "Single A string, 3.70mm diameter, 3/4 Upright (180cm). Premium handmade.",
+            "price": 63.99,
+            "image": "https://i.etsystatic.com/14696266/r/il/2d0b6d/7512108577/il_340x270.7512108577_3hmn.jpg",
+            "featured": False,
+            "in_stock": True,
+            "stock_quantity": None,
+            "available_gauges": ["Light", "Medium", "Heavy"],
+            "available_finishes": ["Plain Gut", "Varnished"]
+        },
+        {
+            "id": 6,
+            "name": 'Double Bass "D String"',
+            "category": "Double Bass",
+            "description": "Single D string, 2.60mm diameter, 3/4 Upright (180cm). Handmade excellence.",
+            "price": 45.99,
+            "image": "https://i.etsystatic.com/14696266/r/il/6a53d4/7446557360/il_340x270.7446557360_ecur.jpg",
+            "featured": False,
+            "in_stock": True,
+            "stock_quantity": None,
+            "available_gauges": ["Light", "Medium", "Heavy"],
+            "available_finishes": ["Plain Gut", "Varnished"]
+        },
+        {
+            "id": 7,
+            "name": 'Orchestral Gut Strings 6M',
+            "category": "Orchestral",
+            "description": "6 meter length, ideal for Violin, Harp, Viola & Cello. High-grade natural membrane.",
+            "price": 9.59,
+            "image": "https://i.etsystatic.com/14696266/r/il/78a514/7312600474/il_340x270.7312600474_jtq4.jpg",
+            "featured": False,
+            "in_stock": True,
+            "stock_quantity": None,
+            "available_gauges": ["Extra Light", "Light", "Medium"],
+            "available_finishes": ["Plain Gut", "Varnished"]
+        },
+        {
+            "id": 8,
+            "name": 'Tennis Strings 15G Black (3 Sets)',
+            "category": "Tennis",
+            "description": "Natural gut tennis strings in black, 15 gauge. Three complete sets (6 pieces).",
+            "price": 69.00,
+            "image": "https://i.etsystatic.com/14696266/r/il/a2e12b/7031569169/il_340x270.7031569169_7dzd.jpg",
+            "featured": False,
+            "in_stock": True,
+            "stock_quantity": None,
+            "available_gauges": ["15G", "16G"],
+            "available_finishes": ["Natural", "Black Coated"]
+        }
+    ]
+    
+    # Clear existing products and insert new ones
+    await db.products.delete_many({})
+    await db.products.insert_many(default_products)
+    
+    return {"message": f"Initialized {len(default_products)} products"}
+
 # ============= BASIC ENDPOINTS =============
 
 @api_router.get("/")
