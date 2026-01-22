@@ -1231,6 +1231,11 @@ const AdminPage = () => {
   return (
     <div className="admin-page" data-testid="admin-page">
       <div className="admin-container">
+        <div className="admin-security-notice">
+          <h3>🔒 Secure Admin Dashboard</h3>
+          <p>You are logged in as administrator. All actions are logged. Always logout when finished.</p>
+        </div>
+        
         <h1 data-testid="admin-title">Admin Dashboard</h1>
 
         {stats && (
