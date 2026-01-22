@@ -217,6 +217,40 @@ async def signup(user_data: UserSignup):
         }
     }
 
+@api_router.post("/auth/create-admin", response_model=dict)
+async def create_admin(user_data: UserSignup):
+    """Create admin user - SECURE THIS ENDPOINT IN PRODUCTION"""
+    # Check if user exists
+    existing = await db.users.find_one({"email": user_data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create admin user
+    user = User(
+        email=user_data.email,
+        name=user_data.name,
+        password_hash=hash_password(user_data.password),
+        is_admin=True
+    )
+    
+    user_dict = user.model_dump()
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    
+    await db.users.insert_one(user_dict)
+    
+    token = create_token(user.id)
+    
+    return {
+        "token": token,
+        "user": {
+            "id": user.id,
+            "email": user.email,
+            "name": user.name,
+            "is_admin": user.is_admin
+        },
+        "message": "Admin user created successfully"
+    }
+
 @api_router.post("/auth/login", response_model=dict)
 async def login(credentials: UserLogin):
     user = await db.users.find_one({"email": credentials.email})
