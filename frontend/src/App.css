@@ -8,11 +8,13 @@
 
 :root {
   --saddle-brown: #8B4513;
-  --cream: #F5F5DC;
+  --cream: #FAFAFA;
   --warm-gold: #D4AF37;
   --antique-black: #2C2416;
   --soft-beige: #E8DCC4;
   --dark-brown: #4A3728;
+  --burgundy: #6B1C23;
+  --deep-burgundy: #4A1419;
 }
 
 body {
